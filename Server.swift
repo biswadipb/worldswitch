@@ -139,7 +139,7 @@ final class Server: ObservableObject {
         let name = raw.trimmingCharacters(in: .whitespaces)
         // Letters, digits, spaces and underscores only, so nothing else can reach the server's console.
         let ok = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " _"))
-        guard (1...16).contains(name.count), name.unicodeScalars.allSatisfy(ok.contains) else { message = "That doesn't look like a gamertag."; return }
+        guard (1...16).contains(name.count), name.unicodeScalars.allSatisfy(ok.contains) else { message = "That doesn't look like a player name."; return }
         guard status == .on else { message = "Switch the server on first."; return }
         adding = true; message = nil
         Task.detached {
@@ -149,14 +149,14 @@ final class Server: ObservableObject {
                 for _ in 0..<30 {
                     try? await Task.sleep(for: .milliseconds(500))
                     let new = Self.readLog().dropFirst(before)
-                    if new.contains("has been added to the whitelist") { result = "\(name) can now join."; break }
+                    if new.contains("has been added to the whitelist") { result = ""; break }
                     if new.contains("already whitelisted") || new.contains("was already") { result = "\(name) is already on the list."; break }
                     if new.contains("unable to find any existing account") { result = "No account found yet. Ask \(name) to try joining, then press Allow here."; break }
                     if new.contains("temporarily unavailable") { result = "The lookup service is down. Ask \(name) to try joining, then press Allow here."; break }
                 }
             }
             let text = result
-            await MainActor.run { self.adding = false; self.message = text; self.refresh() }
+            await MainActor.run { self.adding = false; self.message = text.isEmpty ? nil : text; self.refresh() }
         }
     }
 

@@ -90,8 +90,8 @@ struct PlayersView: View {
                 Text("In Minecraft, open Play → Servers → Add Server and enter:").font(.callout).foregroundStyle(.secondary)
                 if let a = server.local { AddressRow(title: "On your Wi-Fi", address: a) }
                 else { Label("This Mac isn't connected to a network.", systemImage: "wifi.slash").foregroundStyle(.orange) }
-                if let t = server.tailscale { AddressRow(title: "From another home", address: t) }
-                else { HStack { Text("From another home"); Spacer(); Link("Get Tailscale", destination: URL(string: "https://tailscale.com/download")!) } }
+                if let t = server.tailscale { AddressRow(title: "From another home Wi-Fi", address: t) }
+                else { HStack { Text("From another home Wi-Fi"); Spacer(); Link("Get Tailscale", destination: URL(string: "https://tailscale.com/download")!) } }
                 AddressRow(title: "Port", address: String(Config.bedrockPort))
             }
             VStack(alignment: .leading, spacing: 8) {
@@ -104,7 +104,6 @@ struct PlayersView: View {
                         Button("Allow") { server.allow(p) }.buttonStyle(.borderedProminent)
                     }
                 }
-                if server.players.isEmpty && server.requests.isEmpty { Text("Nobody can join yet. Add yourself first.").font(.callout).foregroundStyle(.secondary) }
                 ForEach(server.players) { p in
                     HStack {
                         Text(p.display); Spacer()
@@ -112,10 +111,13 @@ struct PlayersView: View {
                             .buttonStyle(.borderless).help("Remove").accessibilityLabel("Remove \(p.display)")
                     }
                 }
-                HStack {
-                    TextField("Xbox gamertag", text: $name).textFieldStyle(.roundedBorder).onSubmit(add)
-                    Button("Add", action: add).disabled(name.isEmpty || server.adding)
+                HStack(spacing: 8) {
+                    TextField("Minecraft player name", text: $name).textFieldStyle(.plain).onSubmit(add)
+                        .padding(.horizontal, 12).frame(height: 28)
+                        .background(.quaternary.opacity(0.6), in: Capsule())
+                    Button("Add", action: add).controlSize(.large).disabled(name.isEmpty || server.adding)
                 }
+                .padding(.top, 4)
                 if let m = server.message { Text(m).font(.callout).foregroundStyle(.secondary) }
             }
         }
